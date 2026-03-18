@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IDログインシステム</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; padding-top: 50px; }
+        .card { border: 1px solid #ccc; padding: 20px; border-radius: 8px; width: 300px; }
+        input { width: 100%; margin-bottom: 10px; padding: 8px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; cursor: pointer; margin-bottom: 5px; }
+        #message { margin-top: 15px; font-size: 0.9em; color: #d00; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>ロイロ風ログイン</h2>
+    <input type="text" id="user-id" placeholder="ユーザーID (例: s101)">
+    <input type="password" id="password" placeholder="パスワード">
+    
+    <button id="btn-signin" style="background-color: #007bff; color: white; border: none;">ログイン</button>
+    <button id="btn-signup">新規登録（テスト用）</button>
+
+    <div id="message"></div>
+</div>
+
+<script>
+    const SUPABASE_URL = 'https://kszzqdvynqwemcsfjugz.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_1vNqqkaBRmWBWORVsh7xdQ_F1SkQ5TH';
+    const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // 内部的な架空ドメイン（ユーザーには見えません）
+    const DOMAIN = "@loilo.local";
+
+    const msgArea = document.getElementById('message');
+
+    // ログイン処理
+    document.getElementById('btn-signin').addEventListener('click', async () => {
+        const id = document.getElementById('user-id').value;
+        const pw = document.getElementById('password').value;
+
+        const { data, error } = await _supabase.auth.signInWithPassword({
+            email: id + DOMAIN,
+            password: pw
+        });
+
+        if (error) {
+            msgArea.innerText = "エラー: " + error.message;
+        } else {
+            msgArea.style.color = "green";
+            msgArea.innerText = "ログイン成功！ようこそ " + id + " さん";
+        }
+    });
+
+    // 新規登録処理（管理者が事前に作る代わりのテスト用）
+    document.getElementById('btn-signup').addEventListener('click', async () => {
+        const id = document.getElementById('user-id').value;
+        const pw = document.getElementById('password').value;
+
+        const { data, error } = await _supabase.auth.signUp({
+            email: id + DOMAIN,
+            password: pw
+        });
+
+        if (error) {
+            msgArea.innerText = "登録エラー: " + error.message;
+        } else {
+            msgArea.style.color = "blue";
+            msgArea.innerText = "登録完了！そのままログインできます。";
+        }
+    });
+</script>
+</body>
+</html>
